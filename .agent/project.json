@@ -1,0 +1,16 @@
+{
+  "name": "skillbox-industrial-demo",
+  "main_branch": "main",
+  "test_cmd": "npm test",
+  "local_url": "http://localhost:8772/",
+  "dev_server_cmd": "python3 -m http.server 8772 --directory /Users/linyi/.gemini/antigravity/scratch/skillbox-industrial-demo",
+  "forbidden_browser_actions": [],
+  "deep_review_areas": [
+    "src/domain/preflight.js",
+    "src/domain/flash.js",
+    "src/domain/run.js",
+    "src/domain/metrics.js",
+    "src/domain/identity.js",
+    "src/app/store.js"
+  ]
+}
