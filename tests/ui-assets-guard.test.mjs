@@ -227,3 +227,36 @@ test('第 2 轮边缘问题回归守卫：重选技能不丢草稿、小数/负�
   const r3MonitorHtml = renderMonitorPage(store.getState());
   assert.ok(r3MonitorHtml.includes('回收组装线空料盘'), '步骤条必须显示第 3 步回收组装线空料盘');
 });
+
+test('4 段第一视角 MP4 视频全部就位且 04 监控页自动渲染 <video> 标签', async () => {
+  const { VIDEO_MANIFEST } = await import('../src/data/video-manifest.js');
+  for (const key of ['r1-pick', 'r1-corridor', 'r1-place', 'r2-sort']) {
+    const rel = VIDEO_MANIFEST[key];
+    assert.ok(rel && rel.endsWith('.mp4'), `VIDEO_MANIFEST[${key}] 应指向 mp4`);
+    const full = path.join(ROOT, rel);
+    assert.ok(fs.existsSync(full), `缺少视频文件: ${rel}`);
+    assert.ok(fs.statSync(full).size > 50_000, `视频文件异常偏小: ${rel}`);
+  }
+  const store = createStore();
+  // 2 号机初始就在 sort_pick 阶段，应渲染 r2-sort.mp4
+  store.dispatch({ type: 'SELECT_MONITOR_ROBOT', robotId: 'r2' });
+  const r2Html = renderMonitorPage(store.getState());
+  assert.ok(r2Html.includes('<video') && r2Html.includes('assets/pov/r2-sort.mp4'));
+  // 1 号机启动搬箱后 3 个阶段分别渲染 r1-pick / r1-corridor / r1-place
+  store.dispatch({ type: 'START_FLASH', robotId: 'r1' });
+  for (let i = 0; i < 12; i++) {
+    const j = store.getState().flashJobs.r1;
+    if (!j || j.status !== 'flashing') break;
+    store.dispatch({ type: 'ADVANCE_FLASH', robotId: 'r1', jobId: j.id });
+  }
+  store.dispatch({ type: 'COMPLETE_FLASH_TO_RUN', robotId: 'r1' });
+  assert.ok(renderMonitorPage(store.getState()).includes('assets/pov/r1-pick.mp4'));
+  store.dispatch({ type: 'ADVANCE_STAGE', robotId: 'r1' });
+  assert.ok(renderMonitorPage(store.getState()).includes('assets/pov/r1-corridor.mp4'));
+  store.dispatch({ type: 'ADVANCE_STAGE', robotId: 'r1' });
+  assert.ok(renderMonitorPage(store.getState()).includes('assets/pov/r1-place.mp4'));
+  // 异常占桌时必须立刻切回静态 E01.webp，不播视频
+  store.dispatch({ type: 'INJECT_TABLE_OCCUPIED', robotId: 'r1' });
+  const errHtml = renderMonitorPage(store.getState());
+  assert.ok(errHtml.includes('assets/pov/E01.webp') && !errHtml.includes('<video'));
+});
