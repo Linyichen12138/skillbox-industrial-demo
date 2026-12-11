@@ -14,7 +14,7 @@ export function renderPovPlayerHtml(media, { robotName, roleView, onExceptionAct
   const mediaEl = showVideo
     ? `<video class="pov-media" data-pov-video="1"
          data-run-key="${esc(media.playbackKey || '')}"
-         src="${esc(media.videoSrc)}"
+         src="${esc(media.videoSrc)}?v=111"
          poster="${esc(media.imageSrc)}"
          autoplay muted playsinline></video>`
     : `<img class="pov-media" ${isSquareFallback ? 'style="object-fit:contain;"' : ''} src="${esc(media.imageSrc)}" alt="${esc(robotName)} 第一视角画面" />`;
